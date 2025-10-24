@@ -51,3 +51,15 @@ Accept: application/json
 ### Delete member
 DELETE {{baseUrl}}/members/{{testMemberId}}
 Accept: application/json
+
+### Stats summary
+GET {{baseUrl}}/stats
+Accept: application/json
+
+### Stats summary (bypass cache)
+GET {{baseUrl}}/stats?cache=0
+Accept: application/json
+
+### Backup
+GET {{baseUrl}}/backup
+Accept: application/zip

@@ -50,6 +50,23 @@ php artisan db:seed --class=MemberSeeder
 - Open `docs/api-tests.http`.
 - Click “Send Request” above any request (health, members list, CRUD) to hit the running Laravel API instantly.
 
+### 6. Stats quick test
+- Import the lightweight preview component in `frontend/src/App.tsx`:
+  ```tsx
+  import StatsPreview from "./components/StatsPreview";
+  ```
+- Render `<StatsPreview />` somewhere in the tree, refresh the browser, and confirm totals/gender buckets appear.
+- Use the “Refresh (no cache)” button to trigger `/api/stats?cache=0` and verify the payload updates instantly.
+
+### 7. Backup quick test
+- Start the Laravel server (`php artisan serve`) and ensure data exists.
+- Call the endpoint directly:
+  ```bash
+  curl -L -o warraq-backup.zip http://127.0.0.1:8000/api/backup
+  ```
+- Alternatively, temporarily mount the commented `BackupButton` snippet (see `frontend/src/components/BackupButton.snippet.tsx`) into `App.tsx` and click “Download Backup”.
+- Open the ZIP and confirm it contains `database.sqlite` with a non-zero size.
+
 ### 6. Proxy vs CORS
 - The Vite dev server proxies `/api` requests to `http://127.0.0.1:8000`, so you should never see CORS errors during development.
 - If you disable the proxy for any reason, enable CORS in `backend/config/cors.php` by adjusting:

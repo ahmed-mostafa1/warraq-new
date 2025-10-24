@@ -42,7 +42,7 @@
 - Controller: `MemberController` implements search (name/national_id), filters, 20-per-page pagination, and CRUD responses using standard JSON envelopes.
 - Storage: `database/database.sqlite` expected; ensure writable path before running `php artisan migrate`. `MemberSeeder` (50 rows) can refresh sample data quickly.
 - Tooling scripts (composer/npm) unchanged; queue/log processes optional for offline build.
-- Upcoming work: add import/export/stats/backup endpoints, authentication, and extended seeding (users/roles).
+- Upcoming work: extend seeding (users/roles) and introduce authentication.
 
 ## Cross-Cutting Considerations
 - API Contract: Front-end HTTP calls route through `src/lib/api.ts` (default base `/api`); dev proxy in `vite.config.ts` forwards to Laravel at `127.0.0.1:8000`.
@@ -80,6 +80,19 @@
 - `MembersExport` streams CSV/XLSX with canonical headings and boolean values mapped to `1`/`0`.
 - React services (`importMembersExcel`, `exportMembersExcel`) wrap the API endpoints; see README/docs for curl and component snippets.
 - `docs/import-rules.md` now documents failure reports, and `docs/import-export-tests.md` lists manual smoke tests for imports/exports.
+
+## Phase 6 Statistics
+- `StatsController@index` calculates totals, gender/unit/membership breakdowns, and age buckets using SQLite aggregates with a configurable cache (`config/stats.php`, `STATS_TTL`).
+- `/api/stats` supports `?cache=0` to bypass the short-lived cache (default 30s).
+- React `getStats` service and `StatsPreview` component provide quick integration tests; README notes how to embed the preview temporarily.
+- `docs/stats.md` captures definitions, bucket edges, cache behaviour, and manual testing tips.
+
+## Phase 7 Backup
+- `BackupController@download` streams a ZIP from `/api/backup` containing a consistent SQLite snapshot (`vacuum into` when available, file copy fallback).
+- `BackupService` manages temp workspace creation under `storage/app/backup_tmp`, snapshot generation, zipping, and cleanup.
+- Configurable parameters live in `config/backup.php`; `.env` exposes `BACKUP_USE_VACUUM` and production data dir hints.
+- React `downloadBackup` service plus the commented `BackupButton` snippet show how to trigger downloads from the UI.
+- `docs/data-backup.md` documents backup flow, manual restore, and safety considerations; `docs/api-tests.http` includes REST Client snippets.
 
 ## Run & Build Commands
 ```bash
