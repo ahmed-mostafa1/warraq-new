@@ -99,6 +99,6 @@ class MemberFactory extends Factory
             'status' => $status,
             'financial_support' => $financialSupport,
             'notes' => $this->faker->boolean(40) ? $this->faker->sentence(6) : null,
-        };
+        ];
     }
 }

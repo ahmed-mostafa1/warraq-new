@@ -1,7 +1,7 @@
 # System Notes for Warraq
 
 ## Repository Layout
-- `forntend/` – React + TypeScript front-end for the party membership dashboard. Bundled with Vite, styled via Tailwind, localized with i18next, and state-managed by Redux Toolkit.
+- `frontend/` – React + TypeScript front-end for the party membership dashboard. Bundled with Vite, styled via Tailwind, localized with i18next, and state-managed by Redux Toolkit.
 - `backend/` – Laravel 12 API for the desktop bundle. Members CRUD and health endpoints landed in Phase 3.
 - `docs/` – Planning artefacts and dev tooling:
   - Phase 1 scope (`phase-1-plan.md`), CSV guidance (`import-rules.md`), and canonical sample dataset (`sample-import.csv`).
@@ -10,7 +10,7 @@
 - `.vscode/` – Tasks, launch config, and workspace settings to boot Laravel + Vite together.
 - `ENVIRONMENT.md` – Summary of Laravel/React environment conventions (dev vs packaged).
 
-## Front-end Highlights (`forntend/`)
+## Front-end Highlights (`frontend/`)
 - Entry point: `src/main.tsx` mounts `<App />`; routing is handled in `src/App.tsx` with React Router.
 - Global state: Redux store (`src/store.ts`) combines `authSlice` and `membersSlice`. Async thunks in `membersSlice` wrap `CsvService`, which reads/writes member data via the File System Access API with a `data/members.csv` fallback.
 - Authentication: `authSlice` implements a local-only credential list with session persistence stored in `localStorage`. See allowed users in `src/slices/authSlice.ts`.
@@ -24,7 +24,7 @@
 - Internationalisation: `src/i18n.ts` initialises Arabic as default; translation resources sit in `src/locales/`.
 - API wiring: Phase 3 introduced `src/lib/api.ts` (axios client leveraging `VITE_API_BASE_URL`) and `src/services/members.ts` for REST calls. `.env.development` / `.env.production` both pin the base path to `/api`, and `vite.config.ts` proxies `/api` to the Laravel server during dev.
 - Connectivity test: `src/components/ConnectivityTest.tsx` pings `/health` and lists members (first five rows) to confirm end-to-end connectivity; `README.md` documents how to mount/remove it during development.
-- Data import/export: `services/enhancedCsvService.ts` and `services/excelService.ts` manage CSV/Excel transformations. Export is currently stubbed (`saveToCsvFile` returns early).
+- Data import/export: legacy local CSV flow still lives in `services/enhancedCsvService.ts`, while API-ready helpers (`importMembersExcel`, `exportMembersExcel`) reside in `src/services/members.ts`.
 - Testing: No automated tests are configured (`npm test` exits immediately).
 
 ### Local Members Data
@@ -51,7 +51,8 @@
 - Data Validation: Client-side validation leverages `react-hook-form`. Align server-side validation rules to prevent divergent behaviour when the API is implemented.
 - Deployment: `netlify.toml` exists for the front-end; configure Netlify build to run `npm run build`. For Laravel, plan on containerization or Laravel Forge deployment.
 - Developer tooling: `.vscode/tasks.json` compound task (`Dev: Laravel + React`) and `launch.json` streamline startup; `docs/api-tests.http` enables quick REST checks via VS Code REST Client.
-- Environment reference: `ENVIRONMENT.md`, `backend/.env.example`, and `forntend/.env.*` keep API base aligned at `/api`; Vite proxy handles CORS in dev (README documents Laravel CORS fallback).
+- Environment reference: `ENVIRONMENT.md`, `backend/.env.example`, and `frontend/.env.*` keep API base aligned at `/api`; Vite proxy handles CORS in dev (README documents Laravel CORS fallback).
+- Import/export: Excel/CSV handled through `ExportImportController`; failure reports saved in `storage/app/import_failures`, downloadable via `GET /api/import-failures/{id}`; React services provide upload/download helpers.
 
 ## Phase 1 Documentation
 - `docs/phase-1-plan.md` captures agreed scope, schema, validation, stats, and backup policy for the offline MVP.
@@ -72,10 +73,18 @@
 - `backend/database/seeders/MemberSeeder.php` builds 50 Arabic demo members; README documents reset workflow.
 - Root `README.md` consolidates prerequisites, setup, proxy/CORS notes, and troubleshooting tips.
 
+## Phase 5 Import/Export
+- `ExportImportController` exposes `POST /api/members/import`, `GET /api/members/export`, and `GET /api/import-failures/{id}`.
+- `app/Imports/MembersImport` performs row trimming, normalisation (status defaults to `active`, booleans → true/false), validation, and upserts by `national_id`.
+- Failures are captured via `ImportFailureReporter` and saved under `storage/app/import_failures/{id}.csv` with row metadata and error descriptions.
+- `MembersExport` streams CSV/XLSX with canonical headings and boolean values mapped to `1`/`0`.
+- React services (`importMembersExcel`, `exportMembersExcel`) wrap the API endpoints; see README/docs for curl and component snippets.
+- `docs/import-rules.md` now documents failure reports, and `docs/import-export-tests.md` lists manual smoke tests for imports/exports.
+
 ## Run & Build Commands
 ```bash
 # Front-end
-cd forntend
+cd frontend
 npm install
 npm run dev      # http://localhost:5173
 npm run build
@@ -92,8 +101,8 @@ php artisan serve      # http://127.0.0.1:8000
 
 ## Knowledge Gaps / TODOs
 - Extend seeders to include auth users/roles once authentication lands.
-- Shift Redux slices from local CSV service to REST-backed thunks once API is feature-complete.
-- Implement import/export/stats/backup endpoints outlined in Phase 2.
+- Shift Redux slices from local CSV service to REST-backed thunks once the API-driven workflow replaces the legacy CSV hooks.
+- Implement stats and backup endpoints outlined in Phase 2.
 - Replace hard-coded auth with Laravel Breeze/Sanctum or alternative IdP.
 - Add automated testing (PHPUnit for Laravel, Vitest/RTL for React) and CI integration.
 - Document environment variables (front-end `.env` for API URL, back-end `.env` for DB/mail/queue settings).

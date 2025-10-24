@@ -50,3 +50,9 @@ All string values are trimmed; empty strings convert to `null` where allowed.
 - For large files (>10k rows), split into manageable batches to simplify error recovery and ensure smooth desktop performance.
 - Avoid formulas in cells; paste values before exporting to CSV.
 - Retain a copy of the original file so corrections can be reapplied quickly if the error report indicates multiple issues.
+
+## Phase 5 Processing Notes
+- Each row is trimmed, normalised (booleans → 1/0, status defaults to `active`), and validated before it is created or updated.
+- `national_id` is the upsert key: matches update existing records, blanks create new ones, duplicates inside the same file are rejected and reported.
+- Failed rows are written to `storage/app/import_failures/{id}.csv` with the following columns: `row_number`, `error_fields`, `error_messages`, followed by the original data columns (`name` … `notes`).
+- `error_fields` lists the invalid columns separated by semicolons; `error_messages` combines human-readable messages using `|`. This file can be downloaded through `GET /api/import-failures/{id}`.

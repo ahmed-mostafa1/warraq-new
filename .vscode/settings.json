@@ -1,7 +1,7 @@
 {
-  "typescript.tsdk": "forntend/node_modules/typescript/lib",
+  "typescript.tsdk": "frontend/node_modules/typescript/lib",
   "files.exclude": {
-    "forntend/node_modules": false,
+    "frontend/node_modules": false,
     "backend/vendor": false
   }
 }

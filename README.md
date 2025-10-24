@@ -20,7 +20,7 @@ php artisan migrate --force
 php artisan db:seed --class=MemberSeeder
 
 # Frontend (React + Vite)
-cd ../forntend
+cd ../frontend
 npm install
 ```
 
@@ -35,11 +35,11 @@ php artisan db:seed --class=MemberSeeder
 
 ### 3. Run everything
 - **VS Code (recommended):** open the Command Palette (`Ctrl/Cmd` + `Shift` + `P`) → `Tasks: Run Task` → choose **Dev: Laravel + React**. This launches `php artisan serve` and `npm run dev` in parallel.
-- **Manual terminals:** run `php artisan serve --host=127.0.0.1 --port=8000` inside `backend/`, then `npm run dev` inside `forntend/`.
+- **Manual terminals:** run `php artisan serve --host=127.0.0.1 --port=8000` inside `backend/`, then `npm run dev` inside `frontend/`.
 - **Launch browser:** use the VS Code launch config “Launch App (Chrome)” or open http://127.0.0.1:5173 directly.
 
 ### 4. Connectivity test
-- The React project ships with `src/components/ConnectivityTest.tsx`. Mount it temporarily in `forntend/src/App.tsx` to visualise API status:
+- The React project ships with `src/components/ConnectivityTest.tsx`. Mount it temporarily in `frontend/src/App.tsx` to visualise API status:
   ```tsx
   import ConnectivityTest from "./components/ConnectivityTest";
   ```
@@ -61,6 +61,6 @@ php artisan db:seed --class=MemberSeeder
   ```
 
 ### Troubleshooting
-- **Port 8000/5173 already in use:** edit `.vscode/tasks.json` (ports) and `/forntend/vite.config.ts` / `.env` files to choose new ports, then restart both servers.
+- **Port 8000/5173 already in use:** edit `.vscode/tasks.json` (ports) and `/frontend/vite.config.ts` / `.env` files to choose new ports, then restart both servers.
 - **SQLite permission errors:** ensure `backend/database` is writable and the `.sqlite` file exists.
-- **TypeScript warnings in VS Code:** run `npm install` inside `forntend/` so the workspace picks up local TypeScript via `.vscode/settings.json`.
+- **TypeScript warnings in VS Code:** run `npm install` inside `frontend/` so the workspace picks up local TypeScript via `.vscode/settings.json`.

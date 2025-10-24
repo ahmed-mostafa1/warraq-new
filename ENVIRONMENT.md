@@ -2,7 +2,7 @@
 
 This project is a desktop-focused monorepo composed of:
 - `backend/` — Laravel 12 API (served on http://127.0.0.1:8000 during development)
-- `forntend/` — React + Vite client (served on http://127.0.0.1:5173 during development)
+- `frontend/` — React + Vite client (served on http://127.0.0.1:5173 during development)
 
 ## Development
 - **Laravel (`backend/.env`):**
@@ -10,7 +10,7 @@ This project is a desktop-focused monorepo composed of:
   - `DB_CONNECTION=sqlite`
   - `DB_DATABASE=database/database.sqlite`
   - Other services (mail, queues, cache) keep defaults.
-- **React (`forntend/.env.development`):**
+- **React (`frontend/.env.development`):**
   - `VITE_API_BASE_URL=/api`
   - Vite dev proxy forwards `/api` calls to `http://127.0.0.1:8000`, so no CORS configuration is required while the proxy is enabled.
 

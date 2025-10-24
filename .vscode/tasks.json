@@ -43,7 +43,7 @@
         "dev"
       ],
       "options": {
-        "cwd": "${workspaceFolder}/forntend"
+        "cwd": "${workspaceFolder}/frontend"
       },
       "isBackground": true,
       "presentation": {
