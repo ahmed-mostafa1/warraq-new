@@ -77,6 +77,28 @@ php artisan db:seed --class=MemberSeeder
   'allowed_headers' => ['*'],
   ```
 
+## Production Build (Phase 8)
+1. **Build React:**
+   ```bash
+   cd frontend
+   npm ci
+   npm run clean:dist
+   npm run build:prod
+   ```
+2. **Copy to Laravel public:** run `./scripts/copy_dist_to_public.sh` (POSIX) or `scripts\copy_dist_to_public.ps1` (PowerShell).
+3. **Harden Laravel:**
+   ```bash
+   cd backend
+   composer install --no-dev --optimize-autoloader
+   php artisan key:generate --ansi   # once per deployment
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   ```
+4. **Serve:** `php artisan serve --host=127.0.0.1 --port=8000`
+
+Built assets live in `backend/public/`; SPA fallback routes ensure that any non-`/api` URL returns the compiled `index.html`, so deep-link refreshes continue to work offline. See `docs/release-checklist.md` and `docs/laravel-prod.md` for detailed guidance and production hardening notes.
+
 ### Troubleshooting
 - **Port 8000/5173 already in use:** edit `.vscode/tasks.json` (ports) and `/frontend/vite.config.ts` / `.env` files to choose new ports, then restart both servers.
 - **SQLite permission errors:** ensure `backend/database` is writable and the `.sqlite` file exists.

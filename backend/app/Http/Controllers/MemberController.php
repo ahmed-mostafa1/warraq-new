@@ -32,9 +32,12 @@ class MemberController extends Controller
             )
             ->orderByDesc('id');
 
-        $members = $query->paginate(20)->withQueryString();
+        $members = $query->get();
 
-        return response()->json($members);
+        return response()->json([
+            'data' => $members,
+            'total' => $members->count(),
+        ]);
     }
 
     /**

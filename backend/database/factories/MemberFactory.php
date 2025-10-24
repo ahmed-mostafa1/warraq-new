@@ -36,16 +36,12 @@ class MemberFactory extends Factory
      * @var array<int, string>
      */
     protected static array $units = [
-        'القاهرة',
-        'حلوان',
-        'المعادي',
-        'الإسكندرية',
-        'طنطا',
-        'بورسعيد',
-        'الجيزة',
-        'الفيوم',
-        'أسيوط',
-        'المنصورة',
+        'وراق الحضر',
+        'وراق العرب',
+        'جزيرة محمد',
+        'طناش',
+        'عزبة المفتي',
+        'عزبة الخﻻيفة',
     ];
 
     /**
@@ -59,8 +55,11 @@ class MemberFactory extends Factory
         'divisionSecretary',
         'assistantSecretary',
         'organizationSecretary',
-        'vip',
-        null,
+        'assistantSecretary',
+        'baseUnitSecretary',
+        'baseUnitAssistantSecretary',
+        'baseUnitOrganizationSecretary',
+        'baseUnitSecretaryGeneral',
     ];
 
     /**
@@ -82,17 +81,15 @@ class MemberFactory extends Factory
         $financialSupport = $this->faker->boolean(30);
 
         $index = ++self::$sequence;
-        $hasNationalId = $index % 6 !== 0; // leave some members without national IDs
-        $nationalId = $hasNationalId
-            ? (string) (29800000000000 + $index)
-            : null;
+        // $hasNationalId = $index % 6 !== 0; // leave some members without national IDs
+        $nationalId =(string) (298000000000 + $index);
 
         return [
             'name' => $person['name'],
             'national_id' => $nationalId,
             'gender' => $person['gender'],
             'dob' => $this->faker->dateTimeBetween('-60 years', '-18 years')->format('Y-m-d'),
-            'phone' => '01' . $this->faker->numberBetween(0, 9) . $this->faker->numerify('########'),
+            'phone' => '01' . $this->faker->numberBetween(0, 9) . $this->faker->numerify('###########'),
             'address' => $this->faker->streetAddress(),
             'unit' => $unit,
             'membership_type' => $membershipType,

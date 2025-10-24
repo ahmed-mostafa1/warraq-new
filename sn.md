@@ -94,6 +94,13 @@
 - React `downloadBackup` service plus the commented `BackupButton` snippet show how to trigger downloads from the UI.
 - `docs/data-backup.md` documents backup flow, manual restore, and safety considerations; `docs/api-tests.http` includes REST Client snippets.
 
+## Phase 8 Production Build Flow
+- React production build (`npm run build:prod`) emits assets under `frontend/dist` with sourcemaps disabled and `/api` base.
+- Scripts `scripts/copy_dist_to_public.(sh|ps1)` push the build into `backend/public/` while preserving `index.php`, `uploads/`, and API endpoints.
+- Laravel `routes/web.php` now serves `public/index.html` for any non-API path to support SPA deep links.
+- `.env.example` defaults to production-safe values; `config/backup.php`/`config/stats.php` already referenced.
+- Documentation: `docs/release-checklist.md` (end-to-end release flow + smoke tests) and `docs/laravel-prod.md` (caching, permissions, logging).
+
 ## Run & Build Commands
 ```bash
 # Front-end
