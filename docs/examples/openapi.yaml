@@ -1,0 +1,524 @@
+openapi: 3.1.0
+info:
+  title: Warraq Offline Members API
+  version: 1.0.0
+  summary: REST contract for the Warraq offline members-management system (Phase 2 planning).
+servers:
+  - url: http://127.0.0.1:8000/api
+    description: Development
+  - url: /api
+    description: Production bundle
+paths:
+  /health:
+    get:
+      summary: Health check
+      tags: [Health]
+      responses:
+        '200':
+          description: Application is responsive.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                required: [ok]
+  /members:
+    get:
+      summary: List members
+      tags: [Members]
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+          description: Page number (default 1).
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Full-text search across name, national_id, phone.
+        - in: query
+          name: unit
+          schema:
+            type: string
+          description: Filter by unit.
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, inactive]
+          description: Filter by status.
+        - in: query
+          name: membership_type
+          schema:
+            type: string
+          description: Filter by membership_type.
+      responses:
+        '200':
+          description: Paged list of members.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberPaginator'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    post:
+      summary: Create member
+      tags: [Members]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberInput'
+      responses:
+        '201':
+          description: Member created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /members/{id}:
+    parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+          minimum: 1
+        required: true
+        description: Member ID.
+    get:
+      summary: Retrieve member
+      tags: [Members]
+      responses:
+        '200':
+          description: Member details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      summary: Update member
+      tags: [Members]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberInput'
+      responses:
+        '200':
+          description: Updated member.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+    delete:
+      summary: Delete member
+      tags: [Members]
+      responses:
+        '204':
+          description: Member deleted.
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /members/import:
+    post:
+      summary: Import members batch
+      tags: [Members, Import]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV or XLSX adhering to the required column order.
+              required: [file]
+      responses:
+        '200':
+          description: Import processed with summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportSummary'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /members/export:
+    get:
+      summary: Export members dataset
+      tags: [Members, Export]
+      parameters:
+        - in: query
+          name: format
+          schema:
+            type: string
+            enum: [csv, xlsx]
+            default: xlsx
+          description: Export file format.
+      responses:
+        '200':
+          description: Exported file stream.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /stats:
+    get:
+      summary: Retrieve aggregate statistics
+      tags: [Stats]
+      responses:
+        '200':
+          description: Statistics snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+  /backup:
+    get:
+      summary: Generate database backup
+      tags: [Backup]
+      responses:
+        '200':
+          description: ZIP archive containing SQLite database.
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '500':
+          $ref: '#/components/responses/ServerError'
+components:
+  schemas:
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          maxLength: 150
+        national_id:
+          type:
+            - string
+            - 'null'
+        gender:
+          type:
+            - string
+            - 'null'
+          enum: [male, female, null]
+        dob:
+          type:
+            - string
+            - 'null'
+          format: date
+        phone:
+          type:
+            - string
+            - 'null'
+          maxLength: 30
+        address:
+          type:
+            - string
+            - 'null'
+        unit:
+          type:
+            - string
+            - 'null'
+        membership_type:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          enum: [active, inactive]
+        financial_support:
+          type: boolean
+        notes:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - status
+        - financial_support
+        - created_at
+        - updated_at
+    MemberInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 150
+        national_id:
+          type:
+            - string
+            - 'null'
+        gender:
+          type:
+            - string
+            - 'null'
+          enum: [male, female, null]
+        dob:
+          type:
+            - string
+            - 'null'
+          format: date
+        phone:
+          type:
+            - string
+            - 'null'
+          maxLength: 30
+        address:
+          type:
+            - string
+            - 'null'
+        unit:
+          type:
+            - string
+            - 'null'
+        membership_type:
+          type:
+            - string
+            - 'null'
+        status:
+          type: string
+          enum: [active, inactive]
+        financial_support:
+          oneOf:
+            - type: boolean
+            - type: integer
+              enum: [0, 1]
+            - type: string
+              enum: ['0', '1', 'true', 'false', 'TRUE', 'FALSE']
+        notes:
+          type:
+            - string
+            - 'null'
+      required:
+        - name
+    MemberPaginator:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Member'
+        links:
+          type: object
+          properties:
+            first:
+              type:
+                - string
+                - 'null'
+            last:
+              type:
+                - string
+                - 'null'
+            prev:
+              type:
+                - string
+                - 'null'
+            next:
+              type:
+                - string
+                - 'null'
+        meta:
+          type: object
+          properties:
+            current_page: { type: integer }
+            from:
+              type:
+                - integer
+                - 'null'
+            last_page: { type: integer }
+            path: { type: string }
+            per_page: { type: integer }
+            to:
+              type:
+                - integer
+                - 'null'
+            total: { type: integer }
+      required: [data, links, meta]
+    ImportSummary:
+      type: object
+      properties:
+        inserted: { type: integer, minimum: 0 }
+        updated: { type: integer, minimum: 0 }
+        failed: { type: integer, minimum: 0 }
+        warnings:
+          type: array
+          items: { type: string }
+        failed_report_url:
+          type:
+            - string
+            - 'null'
+          format: uri
+      required: [inserted, updated, failed, warnings, failed_report_url]
+    Stats:
+      type: object
+      properties:
+        total:
+          type: integer
+        byGender:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatsBucket'
+        byUnit:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatsBucket'
+        byMembershipType:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatsBucket'
+        ageBuckets:
+          type: array
+          items:
+            type: object
+            properties:
+              bucket:
+                type: string
+                enum: ['<25', '25-34', '35-44', '45-54', '55+', 'unspecified']
+              count:
+                type: integer
+            required: [bucket, count]
+      required: [total, byGender, byUnit, byMembershipType, ageBuckets]
+    StatsBucket:
+      type: object
+      properties:
+        key:
+          type: string
+        count:
+          type: integer
+      required: [key, count]
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+        code:
+          type:
+            - string
+            - 'null'
+      required: [message]
+    ValidationError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          properties:
+            errors:
+              type: object
+              additionalProperties:
+                type: array
+                items: { type: string }
+          required: [errors]
+  responses:
+    BadRequest:
+      description: The request was malformed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            invalidFormat:
+              value:
+                message: Invalid format parameter.
+                code: bad_request
+    NotFound:
+      description: The requested resource was not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            memberMissing:
+              value:
+                message: Member not found.
+                code: not_found
+    Conflict:
+      description: Resource state conflict.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            nationalIdDuplicate:
+              value:
+                message: national_id already exists.
+                code: conflict
+    PayloadTooLarge:
+      description: Uploaded file exceeds allowed size.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            tooLarge:
+              value:
+                message: Upload exceeds 10 MB limit.
+                code: payload_too_large
+    ValidationError:
+      description: Validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+          examples:
+            invalidDobGender:
+              value:
+                message: The given data was invalid.
+                errors:
+                  dob:
+                    - The dob must not be in the future.
+                  gender:
+                    - The selected gender is invalid.
+    ServerError:
+      description: Unexpected server failure.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            generic:
+              value:
+                message: Unexpected server error. Please retry.
+                code: server_error

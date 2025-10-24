@@ -1,0 +1,87 @@
+{
+  "postMemberValid": {
+    "method": "POST",
+    "url": "/api/members",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "name": "سارة إبراهيم",
+      "national_id": "30107234567890",
+      "gender": "female",
+      "dob": "1990-07-23",
+      "phone": "01098765432",
+      "address": "15 شارع النصر، المعادي",
+      "unit": "المعادي",
+      "membership_type": "divisionSecretary",
+      "status": "inactive",
+      "financial_support": false,
+      "notes": "إجازة سنوية"
+    }
+  },
+  "postMemberInvalid": {
+    "method": "POST",
+    "url": "/api/members",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "name": "",
+      "national_id": "29801152345678",
+      "gender": "other",
+      "dob": "2030-01-01",
+      "phone": "0100-123-4567-EXT-9999-OVERFLOW",
+      "financial_support": "yes"
+    }
+  },
+  "putMemberUpdate": {
+    "method": "PUT",
+    "url": "/api/members/42",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "name": "محمد الهواري",
+      "national_id": "29801152345678",
+      "gender": "male",
+      "dob": "1985-04-12",
+      "phone": "01005556677",
+      "address": "شارع الثورة، القاهرة",
+      "unit": "القاهرة",
+      "membership_type": "organizationSecretary",
+      "status": "active",
+      "financial_support": true,
+      "notes": "تحديث بيانات الهاتف"
+    }
+  },
+  "importMembers": {
+    "method": "POST",
+    "url": "/api/members/import",
+    "headers": {
+      "Content-Type": "multipart/form-data"
+    },
+    "multipart": [
+      {
+        "name": "file",
+        "filename": "members-batch.csv",
+        "contentType": "text/csv",
+        "value": "<binary omitted>"
+      }
+    ],
+    "notes": "CSV columns: name,national_id,gender,dob,phone,address,unit,membership_type,status,financial_support,notes"
+  },
+  "statsRequest": {
+    "method": "GET",
+    "url": "/api/stats",
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "backupRequest": {
+    "method": "GET",
+    "url": "/api/backup",
+    "headers": {
+      "Accept": "application/zip"
+    }
+  }
+}

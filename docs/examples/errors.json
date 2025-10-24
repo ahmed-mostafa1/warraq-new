@@ -1,0 +1,41 @@
+{
+  "validationError": {
+    "status": 422,
+    "body": {
+      "message": "The given data was invalid.",
+      "errors": {
+        "name": ["The name field is required."],
+        "dob": ["The dob must not be in the future."],
+        "gender": ["The selected gender is invalid."]
+      }
+    }
+  },
+  "notFound": {
+    "status": 404,
+    "body": {
+      "message": "Member not found.",
+      "code": "not_found"
+    }
+  },
+  "conflict": {
+    "status": 409,
+    "body": {
+      "message": "national_id already exists.",
+      "code": "conflict"
+    }
+  },
+  "payloadTooLarge": {
+    "status": 413,
+    "body": {
+      "message": "Upload exceeds 10 MB limit.",
+      "code": "payload_too_large"
+    }
+  },
+  "serverError": {
+    "status": 500,
+    "body": {
+      "message": "Unexpected server error. Please retry.",
+      "code": "server_error"
+    }
+  }
+}
