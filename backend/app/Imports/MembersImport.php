@@ -84,10 +84,8 @@ class MembersImport implements OnEachRow, WithHeadingRow, SkipsOnFailure, SkipsE
         }
 
         $payload = Arr::only($normalized, self::COLUMNS);
-
-        if ($payload['financial_support'] === null) {
-            $payload['financial_support'] = false;
-        }
+        $payload['gender'] = $this->mapGenderForStorage($payload['gender'] ?? null);
+        $payload['financial_support'] = (bool) ($payload['financial_support'] ?? false);
 
         if ($existing) {
             $existing->fill($payload);
@@ -174,13 +172,7 @@ class MembersImport implements OnEachRow, WithHeadingRow, SkipsOnFailure, SkipsE
         $normalized['gender'] = $this->normalizeGender($normalized['gender']);
         $normalized['status'] = $this->normalizeStatus($normalized['status']);
         $normalized['dob'] = $this->normalizeDate($normalized['dob']);
-
-        [$boolValue, $isValidBool] = $this->normalizeBoolean($normalized['financial_support']);
-        $normalized['financial_support'] = $isValidBool ? $boolValue : $normalized['financial_support'];
-
-        if ($normalized['financial_support'] === null) {
-            $normalized['financial_support'] = false;
-        }
+        $normalized['financial_support'] = $this->normalizeBoolean($normalized['financial_support'] ?? null);
 
         return $normalized;
     }
@@ -191,9 +183,13 @@ class MembersImport implements OnEachRow, WithHeadingRow, SkipsOnFailure, SkipsE
             return null;
         }
 
-        $gender = strtolower((string) $value);
+        $normalized = mb_strtolower((string) $value);
 
-        return $gender ?: null;
+        return match ($normalized) {
+            'male', 'm', 'ذكر', 'ذ' => 'male',
+            'female', 'f', 'أنثى', 'انثى', 'أ', 'ا' => 'female',
+            default => null,
+        };
     }
 
     protected function normalizeStatus(mixed $value): string
@@ -220,60 +216,64 @@ class MembersImport implements OnEachRow, WithHeadingRow, SkipsOnFailure, SkipsE
         }
     }
 
-    /**
-     * @return array{0:bool|null|mixed,1:bool}
-     */
-    protected function normalizeBoolean(mixed $value): array
+    protected function normalizeBoolean(mixed $value): bool|string|null
     {
         if ($value === null || $value === '') {
-            return [false, true];
+            return false;
         }
 
         if (is_bool($value)) {
-            return [$value, true];
+            return $value;
         }
 
         if (is_numeric($value)) {
-            $intValue = (int) $value;
-            if (in_array($intValue, [0, 1], true)) {
-                return [$intValue === 1, true];
-            }
-
-            return [$value, false];
+            return (int) $value === 1;
         }
 
         if (is_string($value)) {
-            $stringValue = strtolower(trim($value));
+            $normalized = strtolower(trim($value));
 
-            if ($stringValue === '1' || $stringValue === 'true') {
-                return [true, true];
-            }
-            if ($stringValue === '0' || $stringValue === 'false') {
-                return [false, true];
+            if (in_array($normalized, ['1', 'true'], true)) {
+                return true;
             }
 
-            return [$value, false];
+            if (in_array($normalized, ['0', 'false'], true)) {
+                return false;
+            }
         }
 
-        return [$value, false];
+        return $value;
     }
 
     protected function recordFailure(int $rowNumber, array $errorFields, array $messages, array $data): void
     {
         $columnsData = Arr::only($data, self::COLUMNS);
+        $uniqueFields = array_values(array_unique($errorFields));
+        $primaryField = (string) ($uniqueFields[0] ?? 'row');
+
+        $columnsData['gender'] = $this->mapGenderForStorage($columnsData['gender'] ?? null);
 
         $this->detailedFailures[] = [
             'row_number' => $rowNumber,
-            'error_fields' => array_values(array_unique($errorFields)),
+            'error_fields' => $uniqueFields,
             'error_messages' => $messages,
             'data' => $columnsData,
         ];
 
         $this->onFailure(new Failure(
             $rowNumber,
-            array_values(array_unique($errorFields)),
+            $primaryField,
             $messages,
             $columnsData
         ));
+    }
+
+    protected function mapGenderForStorage(?string $gender): ?string
+    {
+        return match ($gender) {
+            'male' => 'ذكر',
+            'female' => 'أنثى',
+            default => $gender,
+        };
     }
 }

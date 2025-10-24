@@ -15,20 +15,17 @@ return new class extends Migration
             $table->id();
             $table->string('name', 150);
             $table->string('national_id')->nullable()->unique();
-            $table->enum('gender', ['male', 'female'])->nullable();
+            $table->enum('gender', ['ذكر', 'أنثى'])->nullable();
+            $table->enum('religion', ['مسلم', 'مسيحي'])->nullable();
             $table->date('dob')->nullable();
-            $table->string('phone', 30)->nullable();
+            $table->string('phone', 11)->nullable();
             $table->string('address')->nullable();
+            $table->string('email')->nullable();
             $table->string('unit')->nullable();
             $table->string('membership_type')->nullable();
-            $table->enum('status', ['active', 'inactive'])->default('active');
-            $table->boolean('financial_support')->default(false);
-            $table->text('notes')->nullable();
+            $table->string('membership_number')->nullable();
+            $table->string('job')->nullable();
             $table->timestamps();
-
-            $table->index('unit');
-            $table->index('membership_type');
-            $table->index('status');
         });
     }
 

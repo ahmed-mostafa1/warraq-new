@@ -36,8 +36,8 @@
 ## Back-end Status (`backend/`)
 - Framework: Laravel 12, PHP ≥ 8.2 with SQLite.
 - Routing: `routes/api.php` serves `/health` and RESTful `/members` endpoints via `MemberController`.
-- Database: Migration `2025_01_16_000001_create_members_table.php` provisions the `members` table (unique nullable `national_id`, enum `gender`/`status`, indexed `unit`/`membership_type`/`status`, boolean `financial_support`).
-- Domain model: `App\Models\Member` defines fillable attributes and casts `dob`/`financial_support`.
+- Database: Migration `2025_01_16_000001_create_members_table.php` provisions the `members` table (unique nullable `national_id`, enum `gender`/`status`, indexed `unit`/`membership_type`/`status`).
+- Domain model: `App\Models\Member` defines fillable attributes and casts `dob`.
 - Validation: `StoreMemberRequest` and `UpdateMemberRequest` enforce name length, enum checks, future-date guard, and uniqueness rules.
 - Controller: `MemberController` implements search (name/national_id), filters, 20-per-page pagination, and CRUD responses using standard JSON envelopes.
 - Storage: `database/database.sqlite` expected; ensure writable path before running `php artisan migrate`. `MemberSeeder` (50 rows) can refresh sample data quickly.

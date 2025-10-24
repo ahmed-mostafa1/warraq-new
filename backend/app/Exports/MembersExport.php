@@ -47,7 +47,7 @@ class MembersExport implements FromCollection, WithHeadings, WithMapping
             $member->unit,
             $member->membership_type,
             $member->status,
-            $member->financial_support ? '1' : '0',
+            $member->financial_support ? 1 : 0,
             $member->notes,
         ];
     }

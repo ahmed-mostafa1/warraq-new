@@ -22,7 +22,12 @@ class Member extends Model
         'phone',
         'address',
         'unit',
+        'email',
         'membership_type',
+        'membership_number',
+        'religion',
+        'job',
+        'photo',
         'status',
         'financial_support',
         'notes',
@@ -34,7 +39,7 @@ class Member extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'financial_support' => 'boolean',
         'dob' => 'date',
+        'financial_support' => 'boolean',
     ];
 }

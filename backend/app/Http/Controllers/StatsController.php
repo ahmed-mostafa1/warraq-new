@@ -45,18 +45,25 @@ class StatsController extends Controller
 
     protected function genderBreakdown(): array
     {
-        $expression = "CASE WHEN gender IS NULL OR TRIM(gender) = '' THEN 'unspecified' ELSE LOWER(gender) END";
+        $counts = [
+            'male' => 0,
+            'female' => 0,
+            'unspecified' => 0,
+        ];
 
-        $rows = Member::query()
-            ->selectRaw("$expression as key, COUNT(*) as count")
-            ->groupByRaw($expression)
-            ->pluck('count', 'key')
-            ->toArray();
+        Member::query()
+            ->selectRaw('gender, COUNT(*) as count')
+            ->groupBy('gender')
+            ->get()
+            ->each(function ($row) use (&$counts): void {
+                $key = $this->normalizeGenderKey($row->gender);
+                $counts[$key] += (int) $row->count;
+            });
 
         return [
-            ['key' => 'male', 'count' => (int) ($rows['male'] ?? 0)],
-            ['key' => 'female', 'count' => (int) ($rows['female'] ?? 0)],
-            ['key' => 'unspecified', 'count' => (int) ($rows['unspecified'] ?? 0)],
+            ['key' => 'male', 'count' => $counts['male']],
+            ['key' => 'female', 'count' => $counts['female']],
+            ['key' => 'unspecified', 'count' => $counts['unspecified']],
         ];
     }
 
@@ -99,5 +106,20 @@ class StatsController extends Controller
             ['bucket' => '45-54', 'count' => (int) ($row->between_45_54 ?? 0)],
             ['bucket' => '55+', 'count' => (int) ($row->over_55 ?? 0)],
         ];
+    }
+
+    protected function normalizeGenderKey(mixed $value): string
+    {
+        if ($value === null) {
+            return 'unspecified';
+        }
+
+        $normalized = mb_strtolower(trim((string) $value));
+
+        return match ($normalized) {
+            'male', 'm', 'ذكر', 'ذ' => 'male',
+            'female', 'f', 'أنثى', 'انثى', 'أ', 'ا' => 'female',
+            default => 'unspecified',
+        };
     }
 }

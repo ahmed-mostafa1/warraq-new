@@ -45,7 +45,7 @@ class MemberController extends Controller
      */
     public function store(StoreMemberRequest $request): JsonResponse
     {
-        $data = $request->validated();
+        $data = $this->transformLocalizedAttributes($request->validated());
 
         $member = Member::create($data);
 
@@ -65,7 +65,7 @@ class MemberController extends Controller
      */
     public function update(UpdateMemberRequest $request, Member $member): JsonResponse
     {
-        $data = $request->validated();
+        $data = $this->transformLocalizedAttributes($request->validated());
 
         $member->update($data);
 
@@ -80,5 +80,26 @@ class MemberController extends Controller
         $member->delete();
 
         return response()->json(null, 204);
+    }
+
+    protected function transformLocalizedAttributes(array $data): array
+    {
+        if (array_key_exists('gender', $data) && $data['gender'] !== null) {
+            $data['gender'] = match ($data['gender']) {
+                'male' => 'ذكر',
+                'female' => 'أنثى',
+                default => $data['gender'],
+            };
+        }
+
+        if (array_key_exists('religion', $data) && $data['religion'] !== null) {
+            $data['religion'] = match ($data['religion']) {
+                'muslim' => 'مسلم',
+                'christian' => 'مسيحي',
+                default => $data['religion'],
+            };
+        }
+
+        return $data;
     }
 }

@@ -18,16 +18,16 @@ class MemberFactory extends Factory
      * @var array<int, array<string, string>>
      */
     protected static array $people = [
-        ['name' => 'محمد الهواري', 'gender' => 'male'],
-        ['name' => 'سارة إبراهيم', 'gender' => 'female'],
-        ['name' => 'أحمد يوسف', 'gender' => 'male'],
-        ['name' => 'ليلى محمود', 'gender' => 'female'],
-        ['name' => 'خالد منصور', 'gender' => 'male'],
-        ['name' => 'منى حسن', 'gender' => 'female'],
-        ['name' => 'طارق علاء', 'gender' => 'male'],
-        ['name' => 'أمينة فؤاد', 'gender' => 'female'],
-        ['name' => 'هشام كامل', 'gender' => 'male'],
-        ['name' => 'نجلاء عبد القادر', 'gender' => 'female'],
+        ['name' => 'محمد الهواري', 'gender' => 'ذكر'],
+        ['name' => 'سارة إبراهيم', 'gender' => 'أنثى'],
+        ['name' => 'أحمد يوسف', 'gender' => 'ذكر'],
+        ['name' => 'ليلى محمود', 'gender' => 'أنثى'],
+        ['name' => 'خالد منصور', 'gender' => 'ذكر'],
+        ['name' => 'منى حسن', 'gender' => 'أنثى'],
+        ['name' => 'طارق علاء', 'gender' => 'ذكر'],
+        ['name' => 'أمينة فؤاد', 'gender' => 'أنثى'],
+        ['name' => 'هشام كامل', 'gender' => 'ذكر'],
+        ['name' => 'نجلاء عبد القادر', 'gender' => 'أنثى'],
     ];
 
     /**
@@ -41,7 +41,7 @@ class MemberFactory extends Factory
         'جزيرة محمد',
         'طناش',
         'عزبة المفتي',
-        'عزبة الخﻻيفة',
+        'عزبة الخلايفة',
     ];
 
     /**
@@ -50,16 +50,16 @@ class MemberFactory extends Factory
      * @var array<int, string|null>
      */
     protected static array $membershipTypes = [
-        'regular',
-        'committee',
-        'divisionSecretary',
-        'assistantSecretary',
-        'organizationSecretary',
-        'assistantSecretary',
-        'baseUnitSecretary',
-        'baseUnitAssistantSecretary',
-        'baseUnitOrganizationSecretary',
-        'baseUnitSecretaryGeneral',
+        'عضو عادي',
+        'عضو لجنة',
+        'أمين القسم',
+        'أمين مساعد',
+        'سكرتير التنظيم',
+        'سكرتير مساعد',
+        'سكرتير وحدة قاعدية',
+        'سكرتير مساعد وحدة قاعدية',
+        'سكرتير تنظيم وحدة قاعدية',
+        'سكرتير عام وحدة قاعدية',
     ];
 
     /**
@@ -75,27 +75,28 @@ class MemberFactory extends Factory
         $person = self::$people[self::$sequence % count(self::$people)];
         $unit = $this->faker->randomElement(self::$units);
         $membershipType = $this->faker->randomElement(self::$membershipTypes);
-        $status = $this->faker->randomElement([
-            'active', 'active', 'active', 'inactive',
-        ]);
-        $financialSupport = $this->faker->boolean(30);
 
         $index = ++self::$sequence;
         // $hasNationalId = $index % 6 !== 0; // leave some members without national IDs
-        $nationalId =(string) (298000000000 + $index);
+        $nationalId =(string) (29800000002200 + $index);
 
         return [
             'name' => $person['name'],
             'national_id' => $nationalId,
             'gender' => $person['gender'],
             'dob' => $this->faker->dateTimeBetween('-60 years', '-18 years')->format('Y-m-d'),
-            'phone' => '01' . $this->faker->numberBetween(0, 9) . $this->faker->numerify('###########'),
-            'address' => $this->faker->streetAddress(),
+            'phone' => '01' . $this->faker->numberBetween(0, 9) . $this->faker->numerify('########'),
+            'address' => $this->faker->address(),
             'unit' => $unit,
+            'email' => $this->faker->unique()->email(),
             'membership_type' => $membershipType,
-            'status' => $status,
-            'financial_support' => $financialSupport,
-            'notes' => $this->faker->boolean(40) ? $this->faker->sentence(6) : null,
+            'membership_number' => 'M' . str_pad((string) $index, 5, '0', STR_PAD_LEFT),
+            'job' => $this->faker->jobTitle(),
+            'religion' => $this->faker->randomElement(['مسلم', 'مسيحي']),
+            'photo' => null,
+            'status' => $this->faker->randomElement(['active', 'inactive']),
+            'financial_support' => $this->faker->boolean(),
+            'notes' => $this->faker->optional()->sentence(),
         ];
     }
 }

@@ -56,6 +56,13 @@ class ImportFailureReporter
 
         foreach ($failures as $failure) {
             $data = $failure['data'] ?? [];
+            $financialSupport = $data['financial_support'] ?? '';
+
+            if ($financialSupport === true) {
+                $financialSupport = '1';
+            } elseif ($financialSupport === false) {
+                $financialSupport = '0';
+            }
 
             fputcsv($handle, [
                 $failure['row_number'] ?? '',
@@ -70,7 +77,7 @@ class ImportFailureReporter
                 $data['unit'] ?? '',
                 $data['membership_type'] ?? '',
                 $data['status'] ?? '',
-                $this->formatBoolean($data['financial_support'] ?? null),
+                $financialSupport,
                 $data['notes'] ?? '',
             ]);
         }
@@ -82,16 +89,4 @@ class ImportFailureReporter
         return $csv;
     }
 
-    protected function formatBoolean(mixed $value): string
-    {
-        if ($value === true) {
-            return '1';
-        }
-
-        if ($value === false || $value === null) {
-            return '0';
-        }
-
-        return (string) $value;
-    }
 }
