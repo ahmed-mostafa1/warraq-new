@@ -20,9 +20,6 @@ class ExportImportController extends Controller
     ) {
     }
 
-    /**
-     * Handle members import (CSV/XLSX) with upsert behaviour.
-     */
     public function import(Request $request): JsonResponse
     {
         $request->validate([
@@ -54,9 +51,6 @@ class ExportImportController extends Controller
         ]);
     }
 
-    /**
-     * Stream the members export in CSV or XLSX format.
-     */
     public function export(Request $request)
     {
         $format = strtolower((string) $request->query('format', 'xlsx'));
@@ -73,9 +67,6 @@ class ExportImportController extends Controller
         return Excel::download(new MembersExport(), $filename, $writer);
     }
 
-    /**
-     * Download a generated failure report.
-     */
     public function downloadFailure(string $id)
     {
         if (! preg_match('/^\d{8}-\d{6}-[A-Za-z0-9]{6}$/', $id)) {
